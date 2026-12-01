@@ -27,6 +27,10 @@ export class LoginPage extends BasePage {
     return this.page.locator('input[type="password"]');
   }
 
+  private get rememberMeCheckBox():Locator{
+    return this.page.getByRole('checkbox', {name : 'Remember me'} );
+  }
+
   private get submitButton(): Locator {
     // Exact "Log in" / "Sign in" only - a loose "continue" match previously caught the
     // disabled "Continue with Google" button, which sits earlier in the DOM and is never
@@ -47,6 +51,17 @@ export class LoginPage extends BasePage {
     await this.step(`Log in as "${email || '(empty)'}"`, async () => {
       await this.fill(this.email, email, 'email');
       await this.fill(this.password, password, 'password', true);
+      await this.click(this.submitButton, 'Login button');
+    });
+  }
+
+  //------Remember me---------------------------------------------------
+
+  async rememberMe(email: string, password: string): Promise<void> {
+    await this.step(`Log in as "${email || '(empty)'}"`, async () => {
+      await this.fill(this.email, email, 'email');
+      await this.fill(this.password, password, 'password', true);
+      await this.click(this.rememberMeCheckBox,'Remember me');
       await this.click(this.submitButton, 'Login button');
     });
   }

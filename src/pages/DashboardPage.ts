@@ -33,4 +33,21 @@ export class DashboardPage extends BasePage {
       await expect(this.loggedInMarker).toBeVisible();
     });
   }
+   
+  /**
+   * Clicks the same fallback marker used by expectLoggedIn(). Since its selector also matches
+   * an "account"/"profile" link, confirm the real logout control once the markup is known and
+   * narrow this to that element specifically.
+   */
+
+  async logout(): Promise<void> {
+    await this.click(this.loggedInMarker, 'Logout');
+  }
+
+  /** Logged out = redirected to the login page. */
+  async expectLoggedOut(): Promise<void> {
+    await this.step('Verify user is logged out', async () => {
+      await expect(this.page).toHaveURL(pathRegex(env.loginPath));
+    });
+  }
 }
