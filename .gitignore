@@ -1,0 +1,11 @@
+node_modules/
+allure-results/
+allure-report/
+playwright-report/
+test-results/
+logs/
+screenshots/
+.auth/
+# secrets / personal overrides (never commit)
+.env.local
+.DS_Store

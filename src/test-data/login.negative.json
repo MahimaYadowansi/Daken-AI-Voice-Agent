@@ -1,0 +1,9 @@
+[
+  { "id": "LG-N01", "title": "unregistered email", "email": "autotest_nobody_exists@example.com", "password": "Aa1!SomePassword99", "expectedError": "invalid email or password" },
+  { "id": "LG-N02", "title": "empty email", "email": "", "password": "Aa1!SomePassword99", "expectedError": "Please fill out this field" },
+  { "id": "LG-N03", "title": "empty password", "email": "autotest_nobody_exists@example.com", "password": "", "expectedError": "Please fill out this field" },
+  { "id": "LG-N04", "title": "both fields empty", "email": "", "password": "", "expectedError": "fill out this field" },
+  { "id": "LG-N05", "title": "malformed email", "email": "not-an-email", "password": "Aa1!SomePassword99", "expectedError": "missing an '@'" },
+  { "id": "LG-N06", "title": "SQL injection in email", "email": "' OR 1=1 --", "password": "x", "expectedError": "missing an '@'" },
+  { "id": "LG-N07", "title": "script tag in email", "email": "<script>alert(1)</script>@example.com", "password": "x", "expectedError": "should not contain the symbol '<'" }
+]
