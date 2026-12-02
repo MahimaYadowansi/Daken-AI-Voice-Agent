@@ -56,6 +56,18 @@ export const env = {
     password: str('SEED_USER_PASSWORD'),
   },
 
+  /**
+   * Separate, disposable account for the lockout/rate-limit test. It must NEVER be the same as
+   * seedUser: that test deliberately fails login repeatedly, and locking the shared seed account
+   * would break every other test that logs in with it.
+   */
+  lockoutUser: {
+    email: str('LOCKOUT_USER_EMAIL'),
+    password: str('LOCKOUT_USER_PASSWORD'),
+  },
+  /** Failed attempts (in addition to the one correct-password probe) before a lockout/rate-limit response is expected. Tune once the real threshold on daken.in is confirmed. */
+  lockoutThreshold: num('LOCKOUT_THRESHOLD', 5),
+
   logLevel: str('LOG_LEVEL', 'info'),
   workers: num('WORKERS', 2),
   trace: str('TRACE', 'retain-on-failure') as 'on' | 'off' | 'retain-on-failure' | 'on-first-retry',

@@ -21,14 +21,20 @@ export class LoginPage extends BasePage {
   }
 
   private get password(): Locator {
-    // getByLabel("Password") also matches the show/hide toggle button, whose
-    // aria-label "Show password" contains "password" as a substring - target the
-    // actual <input type="password"> directly instead.
-    return this.page.locator('input[type="password"]');
+    // Confirmed via the live accessibility tree (error-context.md snapshot): the "Password" text
+    // next to the field is a plain text node, not an associated <label> - getByLabel never
+    // matched it. The field's real accessible name is its placeholder, "Enter your password",
+    // which stays constant whether the visibility toggle has it masked (type="password") or
+    // shown (type="text"), unlike a type-based selector.
+    return this.page.getByPlaceholder('Enter your password');
   }
 
   private get rememberMeCheckBox():Locator{
     return this.page.getByRole('checkbox', {name : 'Remember me'} );
+  }
+
+  private get passwordToggle(): Locator {
+    return this.page.getByRole('button', { name: /Show password|Hide password/i });
   }
 
   private get submitButton(): Locator {
@@ -55,6 +61,10 @@ export class LoginPage extends BasePage {
     });
   }
 
+  async togglePasswordVisibility(): Promise<void> {
+    await this.click(this.passwordToggle, 'Password visibility toggle');
+  }
+
   //------Remember me---------------------------------------------------
 
   async rememberMe(email: string, password: string): Promise<void> {
@@ -73,6 +83,12 @@ export class LoginPage extends BasePage {
       await expect(this.password).toBeVisible();
       await expect(this.submitButton).toBeVisible();
       //await expect(this.password).toHaveAttribute('type', 'password');
+    });
+  }
+
+  async expectPasswordFieldType(type: 'password' | 'text'): Promise<void> {
+    await this.step(`Verify password field type is "${type}"`, async () => {
+      await expect(this.password).toHaveAttribute('type', type);
     });
   }
 
