@@ -213,3 +213,57 @@ control from a CAPTCHA and should be verified independently.)
 Needs the frontend/backend to add a CAPTCHA (or equivalent challenge, e.g.
 reCAPTCHA/hCaptcha) that activates after a small number of consecutive failed
 login attempts, in addition to (not instead of) any account lockout/rate-limiting.
+
+---
+
+## ISSUE-005: Login with an unregistered email shows a generic "invalid email or password" error instead of telling the user they aren't registered
+
+**Title:** Submitting an email that has no account at all produces the same
+"invalid email or password" message as a wrong password — the user isn't told
+they simply aren't registered
+
+**Environment:**
+- Env: QA (points at live/production site)
+- URL: `https://www.daken.in/login/`
+- Date found: 2026-12-02
+- Found via: Manual testing — submitting an email address that was never
+  registered, with any password.
+
+**Description:**
+When an email that doesn't exist in the system is submitted on the login form,
+the app returns the same generic "invalid email or password" error used for a
+wrong password on an existing account. The user has no way to tell whether they
+mistyped their password or simply never registered that email, which is
+confusing and makes self-service recovery harder (they may keep retrying
+passwords for an account that doesn't exist, instead of being pointed to sign
+up).
+
+**Steps to Reproduce:**
+1. Go to `https://www.daken.in/login/`.
+2. Enter an email address that has never been registered, with any password.
+3. Submit the form.
+
+**Expected Result:**
+The app should recognize that the email isn't registered and show a clear,
+specific message (e.g. "This email is not registered" / "No account found with
+this email"), rather than the generic invalid-credentials error.
+
+**Actual Result:**
+Shows the same generic "invalid email or password" message used for wrong
+passwords on existing accounts — no indication that the email itself isn't
+registered.
+
+**Severity/Priority:** Medium — doesn't block any existing user, but is a poor
+UX/error-messaging gap that can confuse new or mistyped-email users and
+increase support/recovery friction.
+
+**Note:** Showing whether an email is registered is itself a security
+trade-off (it lets an attacker enumerate valid accounts), so this needs a
+product/security decision on the exact wording — not necessarily "not
+registered" verbatim — before implementing.
+
+**Fix / Resolution:**
+Needs the backend/frontend to distinguish "email not found" from "wrong
+password" and surface a clearer, user-appropriate message for the
+not-registered case, balanced against account-enumeration risk (see Note
+above).
